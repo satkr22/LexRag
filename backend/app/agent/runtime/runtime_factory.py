@@ -17,6 +17,8 @@ from app.agent.graph.graph import create_graph
 from app.rag.retrieval.query_llm.data_models import QueryResponse
 
 from app.agent.runtime.runtime_model import AgentRuntime
+from app.agent.utils.cloud_embeddings import CloudflareDenseEmbedding
+
 
 
 @asynccontextmanager
@@ -26,12 +28,17 @@ async def create_agent_runtime():
         url=settings.QDRANT_URL,
         timeout=120
     )
+    dense_model = None
 
     try:
-        dense_model = TextEmbedding(
-            model_name=settings.DENSE_MODEL_NAME,
-            providers=["CPUExecutionProvider"],
-            cache_dir="/models/fastembed"
+        # dense_model = TextEmbedding(
+        #     model_name=settings.DENSE_MODEL_NAME,
+        #     providers=["CPUExecutionProvider"],
+        #     cache_dir="/models/fastembed"
+        # )
+        dense_model = CloudflareDenseEmbedding(
+            account_id=settings.CF_ACCOUNT_ID,
+            api_token=settings.CF_API_TOKEN,
         )
 
         sparse_model = SparseTextEmbedding(
@@ -40,7 +47,7 @@ async def create_agent_runtime():
             cache_dir="/models/fastembed"
         )
 
-        list(dense_model.embed(["warmup"]))
+        await dense_model.embed(["warmup"])
         list(sparse_model.embed(["warmup"]))
 
         cfg = load_config()
@@ -94,4 +101,6 @@ async def create_agent_runtime():
             yield runtime
 
     finally:
+        if dense_model is not None:
+            await dense_model.aclose()
         await qdrant.close()

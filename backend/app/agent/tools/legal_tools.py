@@ -16,6 +16,8 @@ from app.common.act_code_mapping import (
     NAME_ACT_CODE_WITHOUT_YEAR,
     ACT_CODE_TO_NAME,
 )
+from app.agent.utils.cloud_embeddings import CloudflareDenseEmbedding
+
 
 CORPUS_COLLECTION_NAME = settings.QDRANT_CORPUS_COLLECTION_NAME
 ACTS_COLLECTION_NAME = settings.QDRANT_ACTS_COLLECTION_NAME
@@ -70,7 +72,7 @@ def _map_act_name_to_code(act: str) -> str:
 
 async def _resolve_act(
     client, 
-    dense_model: TextEmbedding, 
+    dense_model: CloudflareDenseEmbedding, 
     sparse_model: SparseTextEmbedding,
     act: str
 ) -> Optional[str]:
@@ -86,7 +88,7 @@ async def _resolve_act(
 async def view_toc(
     db: Session,
     client: AsyncQdrantClient,
-    dense_model: TextEmbedding, 
+    dense_model: CloudflareDenseEmbedding, 
     sparse_model: SparseTextEmbedding,
     act: str,
     section_range: Optional[tuple[str, str]] = None,
@@ -205,7 +207,7 @@ async def view_toc(
 async def get_section(
     db: Session,
     client: AsyncQdrantClient,
-    dense_model: TextEmbedding, 
+    dense_model: CloudflareDenseEmbedding, 
     sparse_model: SparseTextEmbedding,
     act: str | None = None,
     section_number: str | None = None,
@@ -319,14 +321,14 @@ def _normalize_section_number(s: str) -> str:
 
 async def search_sections(
     client: AsyncQdrantClient, 
-    dense_model: TextEmbedding, 
+    dense_model: CloudflareDenseEmbedding, 
     sparse_model: SparseTextEmbedding,
     query: str, 
     acts_filter: Optional[list[str]] = None
 ) -> dict:
     """Executes a hybrid search filtered by acts."""
     
-    dense_vector = next(dense_model.embed([query])).tolist() # type: ignore
+    dense_vector = (await dense_model.embed([query]))[0].tolist()
     
     raw_sparse = next(sparse_model.embed([query])) # type: ignore
     
@@ -438,7 +440,7 @@ async def search_sections(
 
 async def get_act(
     client: AsyncQdrantClient, 
-    dense_model: TextEmbedding, 
+    dense_model: CloudflareDenseEmbedding, 
     sparse_model: SparseTextEmbedding,
     act_name_query: str
 ) -> dict:
@@ -446,7 +448,7 @@ async def get_act(
     Executes a hybrid search (Dense + BM25) with Reciprocal Rank Fusion (RRF) to get the act code from the act full name.
     """
     
-    dense_vector = next(dense_model.embed([act_name_query])).tolist() # type: ignore
+    dense_vector = (await dense_model.embed([act_name_query]))[0].tolist() 
     
     raw_sparse = next(sparse_model.embed([act_name_query])) # type: ignore
     

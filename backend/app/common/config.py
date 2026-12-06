@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str
     DASHSCOPE_API_KEY: str
     
+    # cloudflare (embeddings)
+    CF_ACCOUNT_ID: str
+    CF_API_TOKEN: str
+    
     # Database
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str

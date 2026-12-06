@@ -1,6 +1,7 @@
 from app.agent.tools.legal_tools import *
 from app.agent.tools.tool_schema import *
 from app.agent.tools.tool_description import *
+from app.agent.utils.cloud_embeddings import CloudflareDenseEmbedding
 
 from sqlalchemy.orm import sessionmaker
 from qdrant_client import AsyncQdrantClient
@@ -12,7 +13,7 @@ from langchain_core.tools import StructuredTool
 async def build_legal_tools(
     session_factory: sessionmaker, 
     client: AsyncQdrantClient,
-    dense_model: TextEmbedding,
+    dense_model: CloudflareDenseEmbedding,
     sparse_model: SparseTextEmbedding,
     
 ) -> list[StructuredTool]:

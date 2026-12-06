@@ -4,6 +4,8 @@ from qdrant_client import AsyncQdrantClient
 from fastembed import TextEmbedding, SparseTextEmbedding
 from langgraph.graph.state import CompiledStateGraph
 from app.agent.config.settings import AppConfig
+from app.agent.utils.cloud_embeddings import CloudflareDenseEmbedding
+
 
 @dataclass
 class AgentRuntime:
@@ -12,7 +14,7 @@ class AgentRuntime:
 
     qdrant: AsyncQdrantClient
 
-    dense_model: TextEmbedding
+    dense_model: CloudflareDenseEmbedding
     sparse_model: SparseTextEmbedding
 
     graph: CompiledStateGraph

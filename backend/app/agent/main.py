@@ -2,8 +2,11 @@
 # ort.preload_dlls() # CRITICAL: DO NOT REMOVE
 
 import json
+import httpx
 import asyncio
+import numpy as np
 from pathlib import Path
+from typing import Iterable, Generator
 from qdrant_client import AsyncQdrantClient
 from fastembed import TextEmbedding, SparseTextEmbedding
 
@@ -18,6 +21,7 @@ from app.agent.llm.router import build_chat_model
 from app.agent.config.settings import load_config
 from app.agent.tools.tool_registry import build_legal_tools
 from app.agent.graph.graph import create_graph
+from app.agent.utils.cloud_embeddings import CloudflareDenseEmbedding
 
 from app.rag.retrieval.retriever_main import retrieve
 from app.rag.retrieval.query_llm.data_models import QueryResponse
@@ -26,6 +30,10 @@ from app.agent.stream import streaming
 
 
 
+import httpx
+import numpy as np
+from typing import Iterable
+
 
 def _build_qdrant_client() -> AsyncQdrantClient:
     return AsyncQdrantClient(
@@ -33,14 +41,18 @@ def _build_qdrant_client() -> AsyncQdrantClient:
         timeout=120
     )
     
-def _warmup_embedding_models():
+async def _warmup_embedding_models():
     cache_dir = "/models/fastembed"
     
-    dense_model = TextEmbedding(
-        model_name=settings.DENSE_MODEL_NAME,
-        providers=["CPUExecutionProvider"],
-        cache_dir=cache_dir,
-        # providers=["CUDAExecutionProvider", "CPUExecutionProvider"]
+    # dense_model = TextEmbedding(
+    #     model_name=settings.DENSE_MODEL_NAME,
+    #     providers=["CPUExecutionProvider"],
+    #     cache_dir=cache_dir,
+    #     # providers=["CUDAExecutionProvider", "CPUExecutionProvider"]
+    # )
+    dense_model = CloudflareDenseEmbedding(
+        account_id=settings.CF_ACCOUNT_ID,
+        api_token=settings.CF_API_TOKEN,
     )
     sparse_model = SparseTextEmbedding(
         model_name=settings.SPARSE_MODEL_NAME, 
@@ -49,7 +61,7 @@ def _warmup_embedding_models():
         # providers=["CUDAExecutionProvider", "CPUExecutionProvider"]
     )
     dummy_text = "warmup"
-    list(dense_model.embed([dummy_text]))
+    await dense_model.embed([dummy_text])
     list(sparse_model.embed([dummy_text]))
     
     return dense_model, sparse_model
@@ -73,7 +85,7 @@ def _print_token_usage(token_usage: dict):
 async def main():
     
     client_q = _build_qdrant_client()
-    dense_model, sparse_model = _warmup_embedding_models()
+    dense_model, sparse_model = await _warmup_embedding_models()
     cfg = load_config()
     
     tools = await build_legal_tools(

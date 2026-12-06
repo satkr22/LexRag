@@ -10,6 +10,8 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from app.common.config import settings
 from app.common.act_code_mapping import ACT_CODE_TO_NAME
 from app.rag.retrieval.query_llm.data_models import QueryResponse, EnrichedQuery
+from app.agent.utils.cloud_embeddings import CloudflareDenseEmbedding
+
 
 
 COLLECTION_NAME = settings.QDRANT_CORPUS_COLLECTION_NAME
@@ -168,7 +170,7 @@ Return a JSON object matching this exact structure:
 
 async def _hybrid_search(
     client: AsyncQdrantClient, 
-    dense_model: TextEmbedding,
+    dense_model: CloudflareDenseEmbedding,
     sparse_model: SparseTextEmbedding,
     query_text: EnrichedQuery, 
     category_ids: list,
@@ -178,7 +180,7 @@ async def _hybrid_search(
     
     # client-side(python application server) vector embeddings generation
     
-    dense_vector = next(dense_model.embed([query_text.dense_query])).tolist() # type: ignore
+    dense_vector = (await dense_model.embed([query_text.dense_query]))[0].tolist()
     
     raw_sparse = next(sparse_model.embed([query_text.bm25_keywords])) # type: ignore
     
@@ -285,7 +287,7 @@ def _format_hits(hits: list, query: str) -> dict[str, Any]:
 async def retrieve(
     query: str, 
     client: AsyncQdrantClient, 
-    dense_model: TextEmbedding, 
+    dense_model: CloudflareDenseEmbedding, 
     sparse_model: SparseTextEmbedding, 
     llm_runnable: Runnable
 ) -> dict[str, Any]:
