@@ -26,14 +26,16 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 9000 --reload
   
   frontend:
-    build: ./frontend
+    build: 
+      context: ./frontend
+      args:
+        # API_PROXY_TARGET: http://backend:9000
+        VITE_SUPABASE_URL: ${SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+        VITE_API_URL: ${VITE_API_URL}
     container_name: lexrag_frontend
-    environment:
-      API_PROXY_TARGET: http://backend:9000
-      VITE_SUPABASE_URL: ${SUPABASE_URL}
-      VITE_SUPABASE_ANON_KEY: ${SUPABASE_PUBLISHABLE_KEY}
     ports:
-      - "5173:5173"
+      - "5173:80"
     depends_on:
       backend:
         condition: service_healthy
