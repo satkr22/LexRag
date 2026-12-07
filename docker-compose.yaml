@@ -29,7 +29,6 @@ services:
     build: 
       context: ./frontend
       args:
-        # API_PROXY_TARGET: http://backend:9000
         VITE_SUPABASE_URL: ${SUPABASE_URL}
         VITE_SUPABASE_ANON_KEY: ${SUPABASE_PUBLISHABLE_KEY}
         VITE_API_URL: ${VITE_API_URL}
