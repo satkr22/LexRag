@@ -1,15 +1,3 @@
-# FROM node:22-alpine
-
-# WORKDIR /app
-# COPY package*.json ./
-# RUN npm ci
-# COPY . .
-
-# EXPOSE 5173
-# CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
-
-
-# Stage 1: Build the Vite production bundle
 FROM node:22-alpine AS builder
 WORKDIR /app
 
@@ -28,7 +16,7 @@ ENV VITE_API_URL=$VITE_API_URL
 
 RUN npm run build
 
-# Stage 2: Serve static files with Nginx (~10 MB RAM)
+
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 
