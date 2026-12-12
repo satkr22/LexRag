@@ -22,11 +22,16 @@ async def lifespan(app: FastAPI):
         yield
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url=None if settings.ENVIRONMENT == "production" else "/docs",
+    redoc_url=None if settings.ENVIRONMENT == "production" else "/redoc",
+    openapi_url=None if settings.ENVIRONMENT == "production" else "/openapi.json",
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows localhost:5173 and AWS domain
+    allow_origins=["https://lexrag.duckdns.org"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

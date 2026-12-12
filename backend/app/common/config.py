@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     # Application
     APP_NAME: str = "LexRag"
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: str = "production"
     
     # API keys
     GEMINI_API_KEY: str

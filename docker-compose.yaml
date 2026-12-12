@@ -9,7 +9,7 @@ services:
     env_file:
       - .env
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -19,7 +19,7 @@ services:
       - ./backend:/app
       - ./data/model_cache:/models
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:9000/docs\")' || exit 1"]
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:9000/health\")' || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 5
@@ -34,7 +34,7 @@ services:
         VITE_API_URL: ${VITE_API_URL}
     container_name: lexrag_frontend
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       backend:
         condition: service_healthy
