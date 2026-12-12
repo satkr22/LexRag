@@ -23,13 +23,31 @@
     flex-direction: column;
     padding: 22px 14px 16px;
     background: #141619;
-    border-right: 1px solid var(--line)
+    border-right: 1px solid var(--line);
+    transition: width .2s ease, flex-basis .2s ease, padding .2s ease, border-color .2s ease;
+    overflow: hidden
+}
+
+.sidebar.collapsed {
+    width: 0;
+    flex-basis: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-right-color: transparent
 }
 
 .sidebar-top {
     display: flex;
     flex-direction: column;
-    gap: 28px
+    gap: 28px;
+    flex: 0 0 auto
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%
 }
 
 .brand-lockup {
@@ -150,9 +168,11 @@
 
 .sidebar-bottom {
     flex: 0 0 auto;
+    flex-shrink: 0;
     margin-top: 14px;
     border-top: 1px solid var(--line);
-    padding-top: 14px
+    padding-top: 14px;
+    background: #141619
 }
 
 .user-chip {
@@ -212,6 +232,42 @@
     justify-content: flex-end;
     padding: 0 31px;
     border-bottom: 1px solid #202329
+}
+
+.menu-button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-content: center;
+    gap: 4px;
+    border: 1px solid #343941;
+    border-radius: 8px;
+    background: transparent;
+    color: #c9cdd4;
+    padding: 0;
+    transition: background .18s ease, border-color .18s ease, color .18s ease
+}
+
+.menu-button:hover {
+    background: #292d34;
+    border-color: #5a606b;
+    color: #f0f1f3
+}
+
+.menu-button span {
+    display: block;
+    width: 15px;
+    height: 1px;
+    background: currentColor
+}
+
+.sidebar-menu {
+    flex: 0 0 auto;
+    margin-left: auto
+}
+
+.collapsed-menu {
+    margin-right: auto
 }
 
 .status-pill {
@@ -751,61 +807,82 @@
 
 @media(max-width:700px) {
     .sidebar {
-        width: 70px;
-        flex-basis: 70px;
-        padding: 18px 10px;
-        align-items: center
+        position: fixed;
+        z-index: 20;
+        width: 278px;
+        height: 100dvh;
+        flex-basis: auto;
+        padding: 22px 14px 16px;
+        transform: translateX(0);
+        box-shadow: 14px 0 40px #0008
+    }
+
+    .sidebar.collapsed {
+        width: 278px;
+        flex-basis: auto;
+        padding: 22px 14px 16px;
+        transform: translateX(-100%);
+        border-right-color: var(--line)
     }
 
     .brand-lockup {
-        padding: 0
+        padding: 0 10px
     }
 
     .brand-lockup>span,
     .session-heading,
     .session span:last-child,
     .user-chip span:last-child {
-        display: none
+        display: initial
     }
 
     .new-chat {
-        width: 42px;
-        padding: 0;
-        text-align: center
+        width: auto;
+        padding: 0 14px;
+        text-align: left
     }
 
     .new-chat span {
-        margin: 0
+        margin-right: 9px
     }
 
     .session {
-        width: 48px;
-        padding: 0;
-        justify-content: center
+        width: auto;
+        padding: 0 10px;
+        justify-content: flex-start
     }
 
     .session-icon {
-        font-size: 20px
+        font-size: 17px
     }
 
     .user-chip {
-        padding-left: 0
+        padding-left: 9px
     }
 
     .logout {
-        font-size: 0
+        font-size: 13px
     }
 
     .topbar {
         height: 52px;
         padding: 0 17px;
-        justify-content: space-between
+        justify-content: flex-start
     }
 
     .mobile-brand {
         display: block;
         color: #f2f0eb;
         font-weight: 700
+    }
+
+    .collapsed-menu {
+        margin-right: 0;
+        margin-left: 10px
+    }
+
+    .status-pill {
+        margin-left: auto
     }
 
     .message-scroll {
@@ -849,9 +926,13 @@
     z-index: 10
 }
 
+.app-shell:has(.sidebar.collapsed) .composer-wrap {
+    left: 0
+}
+
 @media(max-width:700px) {
     .composer-wrap {
-        left: 70px
+        left: 0
     }
 }
 

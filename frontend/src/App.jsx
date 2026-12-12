@@ -371,6 +371,9 @@ function App() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [corpusOpen, setCorpusOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 701px)").matches,
+  );
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
   const activeSessionStorageKey = user
@@ -407,7 +410,7 @@ function App() {
   const selectSession = useCallback(async (id) => {
     setActiveId(id);
     if (activeSessionStorageKey) {
-      window.localStorage.setItem(activeSessionStorageKey, id);
+      window.sessionStorage.setItem(activeSessionStorageKey, id);
     }
     setError("");
     try {
@@ -435,7 +438,7 @@ function App() {
       }
 
       setRestoringSession(true);
-      const savedSessionId = window.localStorage.getItem(activeSessionStorageKey);
+      const savedSessionId = window.sessionStorage.getItem(activeSessionStorageKey);
       const loadedSessions = await loadSessions();
       if (cancelled) return;
 
@@ -444,14 +447,12 @@ function App() {
         loadedSessions.some((session) => session.session_id === savedSessionId)
       ) {
         await selectSession(savedSessionId);
-        if (!cancelled) setRestoringSession(false);
-      } else if (savedSessionId) {
-        // The conversation may have been deleted on another device.
-        window.localStorage.removeItem(activeSessionStorageKey);
-        setRestoringSession(false);
       } else {
-        setRestoringSession(false);
+        window.sessionStorage.removeItem(activeSessionStorageKey);
+        setActiveId(null);
+        setMessages([]);
       }
+      setRestoringSession(false);
 
       apiFetch("/users/sync", {
         method: "POST",
@@ -470,7 +471,7 @@ function App() {
   function newChat() {
     setActiveId(null);
     if (activeSessionStorageKey) {
-      window.localStorage.removeItem(activeSessionStorageKey);
+      window.sessionStorage.removeItem(activeSessionStorageKey);
     }
     setMessages([]);
     setPrompt("");
@@ -513,7 +514,7 @@ function App() {
         threadId = created.session_id;
         setActiveId(threadId);
         if (activeSessionStorageKey) {
-          window.localStorage.setItem(activeSessionStorageKey, threadId);
+          window.sessionStorage.setItem(activeSessionStorageKey, threadId);
         }
         setSessions((current) => [
           { ...created, updated_at: new Date().toISOString() },
@@ -629,13 +630,25 @@ function App() {
     return <div className="loading-screen">Loading conversation…</div>;
   return (
     <main className="app-shell">
-      <aside className="sidebar">
+      <aside className={sidebarOpen ? "sidebar" : "sidebar collapsed"}>
         <div className="sidebar-top">
-          <div className="brand-lockup">
-            <div className="brand-mark small">
-              L<span>×</span>
+          <div className="sidebar-header">
+            <div className="brand-lockup">
+              <div className="brand-mark small">
+                L<span>×</span>
+              </div>
+              <span>LexRAG</span>
             </div>
-            <span>LexRAG</span>
+            <button
+              className="menu-button sidebar-menu"
+              onClick={() => setSidebarOpen((open) => !open)}
+              aria-label="Collapse conversations"
+              aria-expanded={sidebarOpen}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
           </div>
           <button className="new-chat" onClick={newChat}>
             <span>＋</span> New chat
@@ -674,6 +687,18 @@ function App() {
       <section className="chat-panel">
         <header className="topbar">
           <span className="mobile-brand">LexRAG</span>
+          {!sidebarOpen && (
+            <button
+              className="menu-button collapsed-menu"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open conversations"
+              aria-expanded={sidebarOpen}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          )}
           <span className="status-pill">
             <span /> Legal research assistant
           </span>
