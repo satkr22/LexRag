@@ -4,6 +4,16 @@ LexRAG is an AI legal research assistant for Indian legislation. A user asks a l
 
 LexRAG is built for legal research assistance, not as a replacement for a lawyer or an authoritative source of current law.
 
+## Live demo
+
+LexRAG is live at [lexrag.duckdns.org](https://lexrag.duckdns.org).
+
+## Deployment
+
+LexRAG is deployed on an Oracle Cloud Infrastructure Always Free `VM.Standard.E2.1.Micro` virtual machine with 1 OCPU and 1 GB of RAM. The application runs as four Docker containers managed with Docker Compose.
+
+The public domain is provided by [DuckDNS](https://www.duckdns.org/), and [Caddy](https://caddyserver.com/) runs in front of the application as a reverse proxy. Caddy automatically manages the SSL/TLS certificate and forwards HTTPS requests to the appropriate Docker service.
+
 ## UI Demo
 
 Below is a demonstration of the LexRag interface in action.
